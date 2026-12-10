@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Web By Hoàng Gia Anh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & BASE RESET
+       ========================================================================= */
+    :root {
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --text-light: #FFFBF5;
+      --text-soft: rgba(255, 248, 238, 0.92);
+      --text-muted: rgba(255, 240, 224, 0.78);
+
+      --glass-bg: rgba(30, 16, 26, 0.44);
+      --glass-bg-hover: rgba(44, 22, 34, 0.62);
+      --glass-border: rgba(255, 232, 206, 0.28);
+      --drawer-bg: rgba(24, 13, 22, 0.88);
+
+      --accent-gold: #FFD28A;
+      --accent-amber: #F5A362;
+      --accent-ink: #2A131C;
+
+      --radius-pill: 9999px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      color: var(--text-light);
+      background-color: #241422;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       FULL-BLEED LIVING SKY CANVAS (60FPS)
+       ========================================================================= */
+    #sky-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100dvh;
+      display: block;
+      z-index: 0;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       SINGLE-LINE BORDERLESS TOP BAR
+       ========================================================================= */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: max(16px, env(safe-area-inset-top)) clamp(16px, 4vw, 36px) 16px;
+      pointer-events: none;
+    }
+
+    .site-header > * {
+      pointer-events: auto;
+    }
+
+    .profile-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 20px 8px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(36, 18, 28, 0.62);
+      border: 1px solid rgba(255, 224, 182, 0.44);
+      backdrop-filter: blur(16px) saturate(145%);
+      -webkit-backdrop-filter: blur(16px) saturate(145%);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-light);
+      box-shadow: 0 8px 24px rgba(18, 8, 16, 0.28);
+      transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .profile-trigger:hover {
+      background: rgba(52, 24, 38, 0.78);
+      border-color: rgba(255, 210, 138, 0.72);
+      transform: translateY(-1px);
+    }
+
+    .profile-trigger:focus-visible {
+      outline: 2px solid var(--accent-gold);
+      outline-offset: 2px;
+    }
+
+    .profile-trigger-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #FFE1A8, #F5A362);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mood-segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      box-shadow: 0 8px 24px rgba(18, 8, 16, 0.22);
+    }
+
+    .mood-btn {
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+    }
+
+    .mood-btn:hover {
+      color: var(--text-light);
+    }
+
+    .mood-btn.active {
+      background: rgba(255, 232, 200, 0.24);
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    .mood-btn:focus-visible {
+      outline: 2px solid var(--accent-gold);
+      outline-offset: -2px;
+    }
+
+    /* Interactive Music Toggle Button with Animated Equalizer Bars */
+    .music-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-light);
+      box-shadow: 0 8px 24px rgba(18, 8, 16, 0.22);
+      transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .music-btn:hover {
+      background: var(--glass-bg-hover);
+      border-color: rgba(255, 210, 138, 0.56);
+      transform: translateY(-1px);
+    }
+
+    .music-btn.is-playing {
+      border-color: rgba(255, 210, 138, 0.68);
+      background: rgba(54, 26, 36, 0.64);
+    }
+
+    .music-btn:focus-visible {
+      outline: 2px solid var(--accent-gold);
+      outline-offset: 2px;
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+      width: 14px;
+      justify-content: center;
+    }
+
+    .eq-bar {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 2px;
+      background-color: var(--accent-gold);
+      transition: height 180ms var(--ease-out);
+    }
+
+    .music-btn.is-playing .eq-bar:nth-child(1) {
+      animation: eqBounce 0.72s ease-in-out infinite alternate;
+    }
+
+    .music-btn.is-playing .eq-bar:nth-child(2) {
+      animation: eqBounce 0.54s ease-in-out 0.14s infinite alternate;
+    }
+
+    .music-btn.is-playing .eq-bar:nth-child(3) {
+      animation: eqBounce 0.64s ease-in-out 0.28s infinite alternate;
+    }
+
+    @keyframes eqBounce {
+      0% { height: 4px; }
+      100% { height: 14px; }
+    }
+
+    /* =========================================================================
+       CENTER MONUMENTAL HERO
+       ========================================================================= */
+    .hero {
+      position: relative;
+      z-index: 10;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 96px clamp(20px, 5vw, 48px) 64px;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      max-width: 840px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .hero-content::before {
+      content: "";
+      position: absolute;
+      inset: -48px -56px;
+      z-index: -1;
+      background: radial-gradient(
+        ellipse 62% 58% at 50% 50%,
+        rgba(30, 12, 22, 0.46) 0%,
+        rgba(30, 12, 22, 0.18) 54%,
+        rgba(30, 12, 22, 0) 80%
+      );
+      pointer-events: none;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 6vw, 5.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: #FFFDF9;
+      text-shadow:
+        0 4px 24px rgba(30, 10, 20, 0.48),
+        0 1px 2px rgba(20, 8, 16, 0.36);
+      margin-bottom: 18px;
+      text-wrap: balance;
+    }
+
+    .hero-intro {
+      max-width: 580px;
+      font-size: 1.25rem;
+      font-weight: 400;
+      line-height: 1.6;
+      color: rgba(255, 249, 240, 0.95);
+      text-shadow: 0 2px 14px rgba(28, 10, 20, 0.48);
+      margin-bottom: 30px;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 50px;
+      padding: 13px 30px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #FFE1A8 0%, #F5A362 100%);
+      color: var(--accent-ink);
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow:
+        0 12px 30px rgba(38, 14, 18, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), filter 200ms var(--ease-out);
+    }
+
+    .hero-cta:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 16px 36px rgba(38, 14, 18, 0.44),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      filter: brightness(1.04);
+    }
+
+    .hero-cta:active {
+      transform: translateY(0);
+    }
+
+    .hero-cta:focus-visible {
+      outline: 2px solid #FFFDF9;
+      outline-offset: 3px;
+    }
+
+    /* =========================================================================
+       LEFT-SIDE PROFILE SLIDE-OVER DRAWER
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(14, 6, 12, 0.46);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 260ms var(--ease-out), visibility 260ms var(--ease-out);
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .profile-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 50;
+      width: min(390px, 92vw);
+      background: var(--drawer-bg);
+      border-right: 1px solid rgba(255, 224, 188, 0.24);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      box-shadow: 24px 0 60px rgba(10, 4, 10, 0.56);
+      transform: translate3d(-104%, 0, 0);
+      transition: transform 300ms var(--ease-out);
+      display: flex;
+      flex-direction: column;
+      padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+      gap: 20px;
+    }
+
+    .profile-drawer.open {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 226, 190, 0.16);
+    }
+
+    .drawer-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .drawer-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #F6A26B, #B84A62);
+      border: 1.5px solid rgba(255, 226, 188, 0.55);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #FFFBF5;
+      flex-shrink: 0;
+    }
+
+    .drawer-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-light);
+      line-height: 1.25;
+    }
+
+    .drawer-close {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-pill);
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .drawer-close:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-light);
+    }
+
+    /* Connected Segmented Tabs (Radio/Tab Style) */
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 245, 235, 0.08);
+      border: 1px solid rgba(255, 226, 190, 0.16);
+    }
+
+    .drawer-tab {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+    }
+
+    .drawer-tab input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .drawer-tab:has(input:checked),
+    .drawer-tab.is-active {
+      background: rgba(255, 226, 184, 0.22);
+      color: var(--text-light);
+    }
+
+    /* Drawer Sections */
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: 0.02em;
+    }
+
+    /* Social Link Rows */
+    .social-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .social-link {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 245, 235, 0.07);
+      border: 1px solid rgba(255, 226, 190, 0.16);
+      transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .social-link:hover {
+      background: rgba(255, 236, 214, 0.15);
+      border-color: rgba(255, 210, 138, 0.5);
+      transform: translateX(2px);
+    }
+
+    .social-link-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .social-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .icon-fb { background: rgba(24, 119, 242, 0.24); color: #8FC0FF; }
+    .icon-ig { background: rgba(225, 48, 108, 0.24); color: #FFA3C1; }
+    .icon-zalo { background: rgba(0, 104, 255, 0.24); color: #7CC4FF; font-weight: 700; font-size: 0.875rem; }
+
+    .social-label {
+      display: block;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-light);
+      line-height: 1.25;
+    }
+
+    .social-sub {
+      display: block;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .copy-icon-btn {
+      width: 46px;
+      height: 62px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 245, 235, 0.07);
+      border: 1px solid rgba(255, 226, 190, 0.16);
+      color: var(--text-soft);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), color 200ms var(--ease-out);
+    }
+
+    .copy-icon-btn:hover {
+      background: rgba(255, 210, 138, 0.18);
+      border-color: rgba(255, 210, 138, 0.55);
+      color: var(--accent-gold);
+    }
+
+    /* Shadowrocket 5 in 1 Section (Flat, No Nested Cards) */
+    .sr-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sr-primary-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 46px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #FFE1A8 0%, #F5A362 100%);
+      color: var(--accent-ink);
+      font-size: 1rem;
+      font-weight: 700;
+      transition: transform 200ms var(--ease-out), filter 200ms var(--ease-out);
+    }
+
+    .sr-primary-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .sr-secondary-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 46px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 245, 235, 0.1);
+      border: 1px solid rgba(255, 210, 138, 0.42);
+      color: var(--text-light);
+      font-size: 1rem;
+      font-weight: 600;
+      transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .sr-secondary-btn:hover {
+      background: rgba(255, 210, 138, 0.2);
+      border-color: rgba(255, 210, 138, 0.72);
+      transform: translateY(-1px);
+    }
+
+    .sr-utils {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .sr-util-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      transition: color 180ms var(--ease-out);
+    }
+
+    .sr-util-link:hover {
+      color: var(--accent-gold);
+    }
+
+    /* Compact Music Player Inside Drawer */
+    .music-block {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 226, 190, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .music-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .music-track-name {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-play-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 210, 138, 0.18);
+      border: 1px solid rgba(255, 210, 138, 0.42);
+      color: var(--accent-gold);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .music-play-btn:hover {
+      background: rgba(255, 210, 138, 0.3);
+      transform: scale(1.04);
+    }
+
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .volume-slider {
+      flex: 1;
+      accent-color: var(--accent-gold);
+      height: 4px;
+      cursor: pointer;
+    }
+
+    .file-pick-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      width: fit-content;
+      transition: color 180ms var(--ease-out);
+    }
+
+    .file-pick-label:hover {
+      color: var(--accent-gold);
+    }
+
+    .file-pick-input {
+      display: none;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 80;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      background: rgba(26, 14, 22, 0.92);
+      border: 1px solid rgba(255, 210, 138, 0.45);
+      color: var(--text-light);
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(10, 4, 10, 0.45);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), visibility 220ms var(--ease-out);
+    }
+
+    .toast.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+       RESPONSIVE
+       ========================================================================= */
+    @media (max-width: 640px) {
+      .site-header {
+        padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+      }
+
+      .profile-trigger {
+        padding: 7px 14px 7px 10px;
+        font-size: 0.875rem;
+      }
+
+      .mood-btn {
+        padding: 6px 10px;
+        font-size: 0.875rem;
+      }
+
+      .music-label {
+        display: none;
+      }
+
+      .music-btn {
+        padding: 8px 12px;
+      }
+
+      .hero-intro {
+        font-size: 1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .profile-trigger,
+      .mood-btn,
+      .music-btn,
+      .eq-bar,
+      .hero-cta,
+      .drawer-backdrop,
+      .profile-drawer,
+      .drawer-close,
+      .drawer-tab,
+      .social-link,
+      .copy-icon-btn,
+      .sr-primary-btn,
+      .sr-secondary-btn,
+      .sr-util-link,
+      .music-play-btn,
+      .file-pick-label,
+      .toast {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-bleed Living Dawn-to-Sunset Canvas -->
+  <canvas id="sky-canvas" aria-label="Phông nền bầu trời bình minh và nắng chiều cùng đàn chim bay"></canvas>
+
+  <!-- Background Auto-Play Audio Element -->
+  <audio id="bg-music" autoplay loop playsinline preload="auto">
+    <source src="Gái Tây Gốc Việt (Thazh x Đông Remix) - Nicole Nguyễn ft Tommy Tèo ♫ Hôm Nay Em Có Hứng Mời Anh Ghé - Air Remix.mp3" type="audio/mpeg" />
+    <source src="Gái Tây Gốc Việt Remix.mp3" type="audio/mpeg" />
+    <source src="music.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Single-Line Borderless Top Bar -->
+  <header class="site-header">
+    <button
+      type="button"
+      id="profile-trigger"
+      class="profile-trigger"
+      aria-expanded="false"
+      aria-controls="profile-drawer"
+    >
+      <span class="profile-trigger-icon" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M5 20c0-3.8 3.2-6 7-6s7 2.2 7 6"></path>
+        </svg>
+      </span>
+      <span>Profile</span>
+    </button>
+
+    <div class="header-right">
+      <div class="mood-segmented" role="group" aria-label="Chế độ ánh sáng bầu trời">
+        <button type="button" class="mood-btn active" data-mood="auto" aria-pressed="true">Tự động</button>
+        <button type="button" class="mood-btn" data-mood="dawn" aria-pressed="false">Bình minh</button>
+        <button type="button" class="mood-btn" data-mood="sunset" aria-pressed="false">Nắng chiều</button>
+      </div>
+
+      <button type="button" id="header-music-btn" class="music-btn" aria-label="Bật hoặc tắt nhạc nền">
+        <span class="eq-bars" aria-hidden="true">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </span>
+        <span class="music-label" id="header-music-label">Nhạc</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Left-Side Profile Slide-Over Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside
+    id="profile-drawer"
+    class="profile-drawer"
+    role="dialog"
+    aria-label="Profile Hoàng Gia Anh"
+    aria-hidden="true"
+  >
+    <div class="drawer-head">
+      <div class="drawer-identity">
+        <div class="drawer-avatar" aria-hidden="true">GA</div>
+        <h2 class="drawer-name">Hoàng Gia Anh</h2>
+      </div>
+      <button type="button" id="drawer-close" class="drawer-close" aria-label="Đóng Profile">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Connected Segmented Tabs -->
+    <div class="drawer-tabs" role="tablist" aria-label="Lọc mục Profile">
+      <label class="drawer-tab is-active">
+        <input type="radio" name="drawer-tab" value="all" checked />
+        <span>Tất cả</span>
+      </label>
+      <label class="drawer-tab">
+        <input type="radio" name="drawer-tab" value="social" />
+        <span>Kết nối</span>
+      </label>
+      <label class="drawer-tab">
+        <input type="radio" name="drawer-tab" value="sr5in1" />
+        <span>5 in 1</span>
+      </label>
+    </div>
+
+    <!-- Section: Kết nối -->
+    <section class="drawer-section" data-section="social">
+      <h3 class="section-title">Kết nối</h3>
+
+      <a
+        href="https://www.facebook.com/share/1A5CPjuHEd/?mibextid=wwXIfr"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="social-link"
+      >
+        <span class="social-link-left">
+          <span class="social-icon icon-fb" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.1H7.7v3h2.5V21h3.3z"/>
+            </svg>
+          </span>
+          <span>
+            <span class="social-label">Facebook</span>
+            <span class="social-sub">Mở trang Facebook</span>
+          </span>
+        </span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="7" y1="17" x2="17" y2="7"></line>
+          <polyline points="7 7 17 7 17 17"></polyline>
+        </svg>
+      </a>
+
+      <a
+        href="https://www.instagram.com/hgf.giah?evlk=ZDZjaGduNzU0aWZ0"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="social-link"
+      >
+        <span class="social-link-left">
+          <span class="social-icon icon-ig" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+              <circle cx="12" cy="12" r="4"></circle>
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </span>
+          <span>
+            <span class="social-label">Instagram</span>
+            <span class="social-sub">@hgf.giah</span>
+          </span>
+        </span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="7" y1="17" x2="17" y2="7"></line>
+          <polyline points="7 7 17 7 17 17"></polyline>
+        </svg>
+      </a>
+
+      <div class="social-row">
+        <a
+          href="https://zalo.me/0933595331"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="social-link"
+        >
+          <span class="social-link-left">
+            <span class="social-icon icon-zalo" aria-hidden="true">Zalo</span>
+            <span>
+              <span class="social-label">Zalo</span>
+              <span class="social-sub">0933595331</span>
+            </span>
+          </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </a>
+        <button type="button" id="copy-zalo-btn" class="copy-icon-btn" aria-label="Sao chép số Zalo 0933595331" title="Sao chép số Zalo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Section: Shadowrocket 5 in 1 ONLY -->
+    <section class="drawer-section" data-section="sr5in1">
+      <h3 class="section-title">Shadowrocket 5 in 1</h3>
+      <div class="sr-actions">
+        <a id="sr-add-module" href="#" class="sr-primary-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"></path>
+            <path d="M5 12h14"></path>
+          </svg>
+          <span>Thêm thẳng vào Module</span>
+        </a>
+
+        <a id="sr-add-conf" href="#" class="sr-secondary-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span>Thêm thẳng vào Conf</span>
+        </a>
+
+        <div class="sr-utils">
+          <a id="sr-preview-link" href="#" target="_blank" rel="noopener noreferrer" class="sr-util-link">
+            <span>Mở link xem trước</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </a>
+          <button type="button" id="sr-copy-link" class="sr-util-link">
+            <span>Sao chép link</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact Music Player Block -->
+    <div class="music-block">
+      <div class="music-top">
+        <span class="music-track-name" id="music-track-name">Gái Tây Gốc Việt Remix</span>
+        <button type="button" id="drawer-music-toggle" class="music-play-btn" aria-label="Phát hoặc tạm dừng nhạc">
+          <svg id="drawer-play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </button>
+      </div>
+
+      <div class="volume-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <input type="range" id="volume-slider" class="volume-slider" min="0" max="1" step="0.01" value="0.75" aria-label="Âm lượng nhạc nền" />
+      </div>
+
+      <label class="file-pick-label" for="local-mp3-input">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span>Chọn file .mp3</span>
+      </label>
+      <input type="file" id="local-mp3-input" class="file-pick-input" accept="audio/mpeg,audio/*" />
+    </div>
+  </aside>
+
+  <!-- Center Hero -->
+  <main class="hero">
+    <section class="hero-content" aria-labelledby="hero-heading">
+      <h1 id="hero-heading" class="hero-title">CHÀO MỪNG TỚI WEB BY HOÀNG GIA ANH</h1>
+      <p class="hero-intro">
+        Không gian kết nối cá nhân và chia sẻ cấu hình Shadowrocket 5 in 1 gọn nhẹ, mượt mà.
+      </p>
+      <button type="button" id="hero-open-profile" class="hero-cta">
+        <span>Mở Profile</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         1. CONFIGURATION CONSTANTS (SHADOWROCKET 5 IN 1)
+         ========================================================================= */
+      const MODULE_5IN1_URL = "https://raw.githubusercontent.com/andanh447/locketgold_tool/refs/heads/main/andanh447free.sgmodule";
+      const CONF_5IN1_URL = "https://raw.githubusercontent.com/andanh447/locketgold_tool/refs/heads/main/andanh447free.sgmodule";
+      const ZALO_PHONE = "0933595331";
+
+      // Bind Shadowrocket 5 in 1 direct links
+      document.getElementById('sr-add-module').href = "shadowrocket://install?module=" + encodeURIComponent(MODULE_5IN1_URL);
+      document.getElementById('sr-add-conf').href = "shadowrocket://config/add/" + CONF_5IN1_URL;
+      document.getElementById('sr-preview-link').href = MODULE_5IN1_URL;
+
+      /* =========================================================================
+         2. TOAST & CLIPBOARD HELPERS
+         ========================================================================= */
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('visible');
+        }, 2400);
+      }
+
+      function copyText(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (err) {
+          showToast('Không thể sao chép tự động');
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById('copy-zalo-btn').addEventListener('click', () => {
+        copyText(ZALO_PHONE, 'Đã sao chép số Zalo: ' + ZALO_PHONE);
+      });
+
+      document.getElementById('sr-copy-link').addEventListener('click', () => {
+        copyText(MODULE_5IN1_URL, 'Đã sao chép link 5 in 1');
+      });
+
+      /* =========================================================================
+         3. LEFT PROFILE SLIDE-OVER DRAWER & FILTER TABS
+         ========================================================================= */
+      const profileTrigger = document.getElementById('profile-trigger');
+      const heroOpenProfile = document.getElementById('hero-open-profile');
+      const profileDrawer = document.getElementById('profile-drawer');
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      const drawerClose = document.getElementById('drawer-close');
+      const tabInputs = document.querySelectorAll('input[name="drawer-tab"]');
+      const drawerSections = document.querySelectorAll('.drawer-section');
+
+      let isDrawerOpen = false;
+
+      function setDrawerOpen(open) {
+        isDrawerOpen = open;
+        profileDrawer.classList.toggle('open', open);
+        drawerBackdrop.classList.toggle('open', open);
+        profileTrigger.setAttribute('aria-expanded', String(open));
+        profileDrawer.setAttribute('aria-hidden', String(!open));
+        if (open) {
+          drawerClose.focus({ preventScroll: true });
+        }
+      }
+
+      profileTrigger.addEventListener('click', () => setDrawerOpen(!isDrawerOpen));
+      heroOpenProfile.addEventListener('click', () => setDrawerOpen(true));
+      drawerClose.addEventListener('click', () => setDrawerOpen(false));
+      drawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isDrawerOpen) {
+          setDrawerOpen(false);
+          profileTrigger.focus();
+        }
+      });
+
+      tabInputs.forEach((input) => {
+        input.addEventListener('change', () => {
+          const val = input.value;
+          tabInputs.forEach((i) => {
+            i.closest('.drawer-tab').classList.toggle('is-active', i.checked);
+          });
+          drawerSections.forEach((sec) => {
+            const match = val === 'all' || sec.dataset.section === val;
+            sec.classList.toggle('is-hidden', !match);
+          });
+        });
+      });
+
+      /* =========================================================================
+         4. AUTO-PLAY BACKGROUND MUSIC ENGINE
+         ========================================================================= */
+      const audio = document.getElementById('bg-music');
+      const headerMusicBtn = document.getElementById('header-music-btn');
+      const headerMusicLabel = document.getElementById('header-music-label');
+      const drawerMusicToggle = document.getElementById('drawer-music-toggle');
+      const drawerPlayIcon = document.getElementById('drawer-play-icon');
+      const volumeSlider = document.getElementById('volume-slider');
+      const localMp3Input = document.getElementById('local-mp3-input');
+      const musicTrackName = document.getElementById('music-track-name');
+
+      let targetVolume = 0.75;
+      let userPaused = false;
+      let unlockRegistered = false;
+      let fadeInterval = null;
+
+      audio.volume = targetVolume;
+
+      function updateMusicUI() {
+        const playing = !audio.paused && !audio.muted;
+        headerMusicBtn.classList.toggle('is-playing', playing);
+        headerMusicLabel.textContent = playing ? 'Đang phát' : 'Bật nhạc';
+        drawerPlayIcon.innerHTML = playing
+          ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
+          : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+      }
+
+      function smoothFadeIn() {
+        if (fadeInterval) clearInterval(fadeInterval);
+        audio.muted = false;
+        audio.volume = 0.05;
+        fadeInterval = setInterval(() => {
+          if (audio.paused || audio.volume >= targetVolume - 0.04) {
+            audio.volume = targetVolume;
+            clearInterval(fadeInterval);
+            fadeInterval = null;
+          } else {
+            audio.volume = Math.min(targetVolume, audio.volume + 0.07);
+          }
+        }, 40);
+      }
+
+      function unlockAudioOnInteraction() {
+        if (userPaused) return;
+        audio.muted = false;
+        const p = audio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            smoothFadeIn();
+            updateMusicUI();
+          }).catch(() => {});
+        } else {
+          smoothFadeIn();
+          updateMusicUI();
+        }
+        removeUnlockListeners();
+      }
+
+      const unlockEvents = ['pointerdown', 'touchstart', 'click', 'keydown', 'wheel'];
+
+      function registerUnlockListeners() {
+        if (unlockRegistered) return;
+        unlockRegistered = true;
+        unlockEvents.forEach((evt) => {
+          window.addEventListener(evt, unlockAudioOnInteraction, { once: true, passive: true });
+        });
+      }
+
+      function removeUnlockListeners() {
+        if (!unlockRegistered) return;
+        unlockRegistered = false;
+        unlockEvents.forEach((evt) => {
+          window.removeEventListener(evt, unlockAudioOnInteraction);
+        });
+      }
+
+      function attemptAutoPlay() {
+        if (userPaused) return;
+        audio.muted = false;
+        audio.volume = targetVolume;
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            updateMusicUI();
+            removeUnlockListeners();
+          }).catch(() => {
+            // Fallback: muted autoplay + instant unmute on first micro-interaction
+            audio.muted = true;
+            audio.play().catch(() => {});
+            registerUnlockListeners();
+            updateMusicUI();
+          });
+        }
+      }
+
+      function toggleMusic() {
+        if (!audio.paused && !audio.muted) {
+          userPaused = true;
+          audio.pause();
+          updateMusicUI();
+        } else {
+          userPaused = false;
+          audio.muted = false;
+          audio.volume = targetVolume;
+          audio.play().then(() => {
+            updateMusicUI();
+          }).catch(() => {
+            showToast('Hãy chọn file .mp3 trong Profile để phát nhạc');
+          });
+        }
+      }
+
+      headerMusicBtn.addEventListener('click', toggleMusic);
+      drawerMusicToggle.addEventListener('click', toggleMusic);
+
+      volumeSlider.addEventListener('input', () => {
+        targetVolume = parseFloat(volumeSlider.value);
+        audio.volume = targetVolume;
+        if (targetVolume > 0 && audio.muted) {
+          audio.muted = false;
+        }
+        updateMusicUI();
+      });
+
+      localMp3Input.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const objectUrl = URL.createObjectURL(file);
+        audio.src = objectUrl;
+        audio.load();
+        userPaused = false;
+        audio.muted = false;
+        audio.volume = targetVolume;
+        musicTrackName.textContent = file.name.replace(/\.[^/.]+$/, '');
+        audio.play().then(() => {
+          updateMusicUI();
+          showToast('Đang phát: ' + musicTrackName.textContent);
+        }).catch(() => {});
+      });
+
+      audio.addEventListener('play', updateMusicUI);
+      audio.addEventListener('pause', updateMusicUI);
+      audio.addEventListener('canplay', () => {
+        if (audio.paused && !userPaused) attemptAutoPlay();
+      }, { once: true });
+
+      document.addEventListener('DOMContentLoaded', attemptAutoPlay);
+
+      /* =========================================================================
+         5. LIVING DAWN-TO-SUNSET SKY & BIRDS CANVAS ENGINE (60FPS)
+         ========================================================================= */
+      const canvas = document.getElementById('sky-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const moodButtons = document.querySelectorAll('.mood-btn');
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let prefersReducedMotion = reducedMotionQuery.matches;
+
+      if (reducedMotionQuery.addEventListener) {
+        reducedMotionQuery.addEventListener('change', (e) => {
+          prefersReducedMotion = e.matches;
+        });
+      }
+
+      let skyMode = 'auto';
+      let currentPhase = 0.3;
+      let autoTime = 0;
+
+      moodButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          skyMode = btn.dataset.mood || 'auto';
+          moodButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+        });
+      });
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const PALETTE_DAWN = {
+        sky0: [92, 82, 134],
+        sky1: [188, 128, 152],
+        sky2: [246, 174, 146],
+        sky3: [255, 224, 176],
+        sunCore: [255, 250, 232],
+        sunGlow: [255, 206, 148],
+        cloudFill: [255, 234, 218],
+        cloudEdge: [255, 246, 226],
+        mtnFar: [118, 88, 122],
+        mtnMid: [82, 58, 88],
+        mtnNear: [48, 34, 56],
+        waterTop: [228, 162, 148],
+        waterBot: [72, 54, 84],
+        birdColor: [42, 26, 44]
+      };
+
+      const PALETTE_SUNSET = {
+        sky0: [52, 28, 66],
+        sky1: [152, 56, 78],
+        sky2: [232, 112, 64],
+        sky3: [255, 196, 98],
+        sunCore: [255, 244, 206],
+        sunGlow: [255, 148, 66],
+        cloudFill: [238, 134, 96],
+        cloudEdge: [255, 214, 136],
+        mtnFar: [92, 42, 66],
+        mtnMid: [60, 26, 48],
+        mtnNear: [32, 14, 28],
+        waterTop: [212, 106, 74],
+        waterBot: [40, 18, 36],
+        birdColor: [28, 12, 24]
+      };
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function lerpColor(c1, c2, t, alpha) {
+        const r = Math.round(lerp(c1[0], c2[0], t));
+        const g = Math.round(lerp(c1[1], c2[1], t));
+        const b = Math.round(lerp(c1[2], c2[2], t));
+        return alpha === undefined ? `rgb(${r},${g},${b})` : `rgba(${r},${g},${b},${alpha})`;
+      }
+
+      let clouds = [];
+      let birds = [];
+      let motes = [];
+      let mtnFarPts = [];
+      let mtnMidPts = [];
+      let mtnNearPts = [];
+
+      function buildMountainProfile(segments, amp, seed) {
+        const pts = [];
+        for (let i = 0; i <= segments; i++) {
+          const u = i / segments;
+          const h =
+            Math.sin(u * Math.PI * 3.1 + seed) * 0.45 +
+            Math.sin(u * Math.PI * 7.3 + seed * 1.7) * 0.28 +
+            Math.sin(u * Math.PI * 13.7 + seed * 2.3) * 0.14;
+          pts.push({ u, yOffset: (h * 0.5 + 0.5) * amp });
+        }
+        return pts;
+      }
+
+      function createBird(depth, startX, startY, burst) {
+        const sizeBase = depth === 0 ? 5.5 : depth === 1 ? 9.5 : 14.5;
+        const speedBase = depth === 0 ? 26 : depth === 1 ? 44 : 68;
+        const yMin = H * 0.12;
+        const yMax = H * 0.56;
+        return {
+          x: startX !== null ? startX : -40 - Math.random() * 160,
+          y: startY !== null ? startY : yMin + Math.random() * (yMax - yMin),
+          depth,
+          size: sizeBase * (0.85 + Math.random() * 0.35),
+          vx: speedBase * (0.85 + Math.random() * 0.35),
+          vy: burst ? -28 - Math.random() * 34 : (Math.random() - 0.5) * 6,
+          wingPhase: Math.random() * Math.PI * 2,
+          wingSpeed: (depth === 0 ? 5.2 : depth === 1 ? 6.4 : 7.4) + Math.random() * 1.4,
+          glideWave: Math.random() * Math.PI * 2,
+          alpha: depth === 0 ? 0.52 : depth === 1 ? 0.76 : 0.92,
+          isBurst: Boolean(burst)
+        };
+      }
+
+      function initScene() {
+        mtnFarPts = buildMountainProfile(28, 0.13, 0.8);
+        mtnMidPts = buildMountainProfile(24, 0.095, 2.4);
+        mtnNearPts = buildMountainProfile(20, 0.06, 4.1);
+
+        clouds = [];
+        const cloudCount = W < 640 ? 7 : 11;
+        for (let i = 0; i < cloudCount; i++) {
+          const layer = i % 3;
+          clouds.push({
+            x: Math.random() * (W + 360) - 180,
+            y: H * (0.1 + layer * 0.12 + Math.random() * 0.1),
+            scale: (0.65 + layer * 0.35) * (0.85 + Math.random() * 0.4),
+            speed: (6 + layer * 5) * (0.7 + Math.random() * 0.5),
+            alpha: 0.24 + layer * 0.1,
+            puffs: [
+              { dx: -52, dy: 8, r: 34 },
+              { dx: -18, dy: -6, r: 44 },
+              { dx: 24, dy: -2, r: 38 },
+              { dx: 58, dy: 10, r: 28 }
+            ]
+          });
+        }
+
+        birds = [];
+        const birdCount = W < 640 ? 15 : 22;
+        for (let i = 0; i < birdCount; i++) {
+          const depth = i < 7 ? 0 : i < 16 ? 1 : 2;
+          birds.push(createBird(depth, Math.random() * W, null, false));
+        }
+
+        motes = [];
+        const moteCount = W < 640 ? 22 : 36;
+        for (let i = 0; i < moteCount; i++) {
+          motes.push({
+            x: Math.random() * W,
+            y: Math.random() * H * 0.78,
+            r: 1 + Math.random() * 2.2,
+            vx: 4 + Math.random() * 10,
+            vy: -2 - Math.random() * 6,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.2 + Math.random() * 0.45
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initScene();
+      }
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        for (let i = 0; i < 4; i++) {
+          birds.push(createBird(
+            i === 0 ? 2 : 1,
+            x + (Math.random() - 0.5) * 32,
+            y + (Math.random() - 0.5) * 24,
+            true
+          ));
+        }
+        if (birds.length > 42) {
+          birds.splice(0, birds.length - 42);
+        }
+      });
+
+      function drawSky(t) {
+        const horizonY = H * 0.72;
+        const grad = ctx.createLinearGradient(0, 0, 0, horizonY);
+        grad.addColorStop(0, lerpColor(PALETTE_DAWN.sky0, PALETTE_SUNSET.sky0, t));
+        grad.addColorStop(0.38, lerpColor(PALETTE_DAWN.sky1, PALETTE_SUNSET.sky1, t));
+        grad.addColorStop(0.74, lerpColor(PALETTE_DAWN.sky2, PALETTE_SUNSET.sky2, t));
+        grad.addColorStop(1, lerpColor(PALETTE_DAWN.sky3, PALETTE_SUNSET.sky3, t));
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, horizonY + 2);
+      }
+
+      function drawSunAndRays(t, elapsed) {
+        const horizonY = H * 0.72;
+        const sunX = W * lerp(0.62, 0.38, t);
+        const sunY = horizonY - H * lerp(0.11, 0.065, t);
+        const sunR = Math.min(W, H) * 0.068;
+
+        const bloom = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, sunR * 6.2);
+        bloom.addColorStop(0, lerpColor(PALETTE_DAWN.sunCore, PALETTE_SUNSET.sunCore, t, 0.95));
+        bloom.addColorStop(0.22, lerpColor(PALETTE_DAWN.sunGlow, PALETTE_SUNSET.sunGlow, t, 0.55));
+        bloom.addColorStop(0.55, lerpColor(PALETTE_DAWN.sunGlow, PALETTE_SUNSET.sunGlow, t, 0.16));
+        bloom.addColorStop(1, 'rgba(255, 180, 100, 0)');
+        ctx.fillStyle = bloom;
+        ctx.fillRect(0, 0, W, horizonY + 20);
+
+        ctx.save();
+        ctx.translate(sunX, sunY);
+        const rayCount = 7;
+        for (let i = 0; i < rayCount; i++) {
+          const baseAngle = -Math.PI * 0.92 + (i / (rayCount - 1)) * Math.PI * 0.84;
+          const sway = Math.sin(elapsed * 0.22 + i * 1.1) * 0.04;
+          const angle = baseAngle + sway;
+          const rayLen = Math.max(W, H) * 0.95;
+          const spread = 0.045 + (i % 2) * 0.025;
+
+          const rayGrad = ctx.createLinearGradient(0, 0, Math.cos(angle) * rayLen, Math.sin(angle) * rayLen);
+          rayGrad.addColorStop(0, lerpColor(PALETTE_DAWN.sunCore, PALETTE_SUNSET.sunCore, t, 0.14));
+          rayGrad.addColorStop(0.5, lerpColor(PALETTE_DAWN.sunGlow, PALETTE_SUNSET.sunGlow, t, 0.05));
+          rayGrad.addColorStop(1, 'rgba(255, 220, 160, 0)');
+
+          ctx.fillStyle = rayGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(angle - spread) * rayLen, Math.sin(angle - spread) * rayLen);
+          ctx.lineTo(Math.cos(angle + spread) * rayLen, Math.sin(angle + spread) * rayLen);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+        ctx.fillStyle = lerpColor(PALETTE_DAWN.sunCore, PALETTE_SUNSET.sunCore, t, 0.94);
+        ctx.fill();
+
+        return { sunX, sunR, horizonY };
+      }
+
+      function drawClouds(t, dt) {
+        for (let i = 0; i < clouds.length; i++) {
+          const c = clouds[i];
+          if (!prefersReducedMotion) {
+            c.x += c.speed * dt;
+            if (c.x - 160 * c.scale > W) c.x = -180 * c.scale;
+          }
+
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.scale, c.scale * 0.62);
+
+          ctx.fillStyle = lerpColor(PALETTE_DAWN.cloudEdge, PALETTE_SUNSET.cloudEdge, t, c.alpha * 0.95);
+          ctx.beginPath();
+          for (let j = 0; j < c.puffs.length; j++) {
+            const p = c.puffs[j];
+            ctx.moveTo(p.dx + p.r, p.dy + 4);
+            ctx.arc(p.dx, p.dy + 4, p.r, 0, Math.PI * 2);
+          }
+          ctx.fill();
+
+          ctx.fillStyle = lerpColor(PALETTE_DAWN.cloudFill, PALETTE_SUNSET.cloudFill, t, c.alpha * 0.72);
+          ctx.beginPath();
+          for (let j = 0; j < c.puffs.length; j++) {
+            const p = c.puffs[j];
+            ctx.moveTo(p.dx + p.r * 0.94, p.dy - 2);
+            ctx.arc(p.dx, p.dy - 2, p.r * 0.94, 0, Math.PI * 2);
+          }
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawMountainLayer(pts, baseY, colorStr) {
+        ctx.beginPath();
+        ctx.moveTo(0, baseY + 10);
+        for (let i = 0; i < pts.length; i++) {
+          ctx.lineTo(pts[i].u * W, baseY - pts[i].yOffset * H);
+        }
+        ctx.lineTo(W, baseY + 10);
+        ctx.closePath();
+        ctx.fillStyle = colorStr;
+        ctx.fill();
+      }
+
+      function drawMountains(t, horizonY) {
+        drawMountainLayer(mtnFarPts, horizonY + 2, lerpColor(PALETTE_DAWN.mtnFar, PALETTE_SUNSET.mtnFar, t, 0.72));
+        drawMountainLayer(mtnMidPts, horizonY + 4, lerpColor(PALETTE_DAWN.mtnMid, PALETTE_SUNSET.mtnMid, t, 0.85));
+        drawMountainLayer(mtnNearPts, horizonY + 6, lerpColor(PALETTE_DAWN.mtnNear, PALETTE_SUNSET.mtnNear, t, 0.95));
+      }
+
+      function drawWater(t, sunX, sunR, horizonY, elapsed) {
+        const waterH = H - horizonY;
+        const wGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+        wGrad.addColorStop(0, lerpColor(PALETTE_DAWN.waterTop, PALETTE_SUNSET.waterTop, t));
+        wGrad.addColorStop(1, lerpColor(PALETTE_DAWN.waterBot, PALETTE_SUNSET.waterBot, t));
+        ctx.fillStyle = wGrad;
+        ctx.fillRect(0, horizonY, W, waterH);
+
+        const rippleRows = 22;
+        for (let i = 0; i < rippleRows; i++) {
+          const frac = i / rippleRows;
+          const ry = horizonY + 4 + Math.pow(frac, 1.35) * (waterH - 10);
+          const wave = Math.sin(elapsed * 2.2 + i * 0.85) * (8 + frac * 18);
+          const rw = sunR * (1.5 + frac * 3.8) * (0.75 + 0.25 * Math.sin(elapsed * 1.7 + i));
+          const rh = 1.4 + frac * 2.4;
+          const alpha = (1 - frac * 0.65) * 0.58;
+
+          ctx.fillStyle = lerpColor(PALETTE_DAWN.sunCore, PALETTE_SUNSET.sunGlow, t, alpha);
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(sunX - rw * 0.5 + wave, ry, rw, rh, rh);
+          } else {
+            ctx.rect(sunX - rw * 0.5 + wave, ry, rw, rh);
+          }
+          ctx.fill();
+        }
+      }
+
+      function drawBirds(t, dt, elapsed) {
+        for (let i = birds.length - 1; i >= 0; i--) {
+          const b = birds[i];
+          if (!prefersReducedMotion) {
+            b.x += b.vx * dt;
+            if (b.isBurst) {
+              b.vy = lerp(b.vy, -8, dt * 1.1);
+              b.y += b.vy * dt;
+            } else {
+              b.y += (b.vy + Math.sin(elapsed * 1.3 + b.glideWave) * 8) * dt;
+            }
+            b.wingPhase += b.wingSpeed * dt;
+
+            if (b.x > W + 80 || b.y < -60) {
+              if (b.isBurst) {
+                birds.splice(i, 1);
+                continue;
+              }
+              b.x = -50 - Math.random() * 120;
+              b.y = H * (0.12 + Math.random() * 0.42);
+            }
+          }
+
+          const flap = Math.sin(b.wingPhase);
+          const wingY = flap * b.size * 0.62;
+          const tipY = -Math.abs(flap) * b.size * 0.2 + flap * b.size * 0.45;
+          const s = b.size;
+
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.strokeStyle = lerpColor(PALETTE_DAWN.birdColor, PALETTE_SUNSET.birdColor, t, b.alpha);
+          ctx.lineWidth = b.depth === 0 ? 1.3 : b.depth === 1 ? 1.8 : 2.3;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          ctx.beginPath();
+          ctx.moveTo(-s * 1.15, tipY);
+          ctx.quadraticCurveTo(-s * 0.5, -wingY - s * 0.22, 0, 0);
+          ctx.quadraticCurveTo(s * 0.5, -wingY - s * 0.22, s * 1.15, tipY);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawMotes(t, dt, elapsed) {
+        for (let i = 0; i < motes.length; i++) {
+          const m = motes[i];
+          if (!prefersReducedMotion) {
+            m.x += m.vx * dt;
+            m.y += (m.vy + Math.sin(elapsed + m.phase) * 3) * dt;
+            if (m.x > W + 10) m.x = -10;
+            if (m.y < -10) m.y = H * 0.72;
+          }
+          const twinkle = 0.55 + 0.45 * Math.sin(elapsed * 2 + m.phase);
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fillStyle = lerpColor(PALETTE_DAWN.sunCore, PALETTE_SUNSET.sunGlow, t, m.alpha * twinkle);
+          ctx.fill();
+        }
+      }
+
+      let lastTs = performance.now();
+      let elapsed = 0;
+
+      function animate(now) {
+        const dt = Math.min((now - lastTs) / 1000, 0.05);
+        lastTs = now;
+        if (!prefersReducedMotion) elapsed += dt;
+
+        if (skyMode === 'auto') {
+          if (!prefersReducedMotion) autoTime += dt;
+          const target = 0.5 + 0.5 * Math.sin(autoTime * 0.16 - 0.5);
+          currentPhase = lerp(currentPhase, target, dt * 1.5);
+        } else if (skyMode === 'dawn') {
+          currentPhase = lerp(currentPhase, 0, dt * 2.2);
+        } else {
+          currentPhase = lerp(currentPhase, 1, dt * 2.2);
+        }
+
+        drawSky(currentPhase);
+        const { sunX, sunR, horizonY } = drawSunAndRays(currentPhase, elapsed);
+        drawClouds(currentPhase, dt);
+        drawMountains(currentPhase, horizonY);
+        drawWater(currentPhase, sunX, sunR, horizonY, elapsed);
+        drawMotes(currentPhase, dt, elapsed);
+        drawBirds(currentPhase, dt, elapsed);
+
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+
+      window.onload = function () {
+        resizeCanvas();
+        lastTs = performance.now();
+        requestAnimationFrame(animate);
+        attemptAutoPlay();
+      };
+    })();
+  </script>
+</body>
+</html>
