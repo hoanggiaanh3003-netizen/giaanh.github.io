@@ -768,6 +768,15 @@
     /* =========================================================================
        RESPONSIVE
        ========================================================================= */
+    /* Desktop Chrome: reduce expensive backdrop/filter compositing while keeping the glass look. */
+    @media (min-width: 701px) {
+      .glass, .panel, .drawer, .profile-drawer, .menu-panel {
+        -webkit-backdrop-filter: blur(8px) saturate(115%) !important;
+        backdrop-filter: blur(8px) saturate(115%) !important;
+      }
+      .hero-title { filter: drop-shadow(0 0 7px rgba(255,190,226,.16)); }
+      .hero-cta { animation-duration: 5s !important; }
+    }
     @media (max-width: 640px) {
       .site-header {
         padding: max(12px, env(safe-area-inset-top)) 14px 12px;
@@ -1427,7 +1436,7 @@
       document.addEventListener('DOMContentLoaded', attemptAutoPlay);
 
       /* =========================================================================
-         5. LIVING DAWN-TO-SUNSET SKY & BIRDS CANVAS ENGINE (60FPS)
+         5. LIVING DAWN-TO-SUNSET SKY & BIRDS CANVAS ENGINE (120FPS TARGET)
          ========================================================================= */
       const canvas = document.getElementById('sky-canvas');
       const ctx = canvas.getContext('2d', { alpha: false });
@@ -1436,7 +1445,9 @@
       let prefersReducedMotion = reducedMotionQuery.matches;
       // Mobile devices use a lower render budget to avoid competing full-screen canvases.
       const lowPower = window.matchMedia('(max-width: 700px), (pointer: coarse)').matches;
-      const SKY_FPS = lowPower ? 24 : 30;
+      const weakCPU = (navigator.hardwareConcurrency || 4) <= 4;
+      const desktopLite = !lowPower;
+      const SKY_FPS = lowPower ? 45 : (weakCPU ? 35 : 45); // balanced Chrome workload
       let skyFrameStamp = 0;
 
       if (reducedMotionQuery.addEventListener) {
@@ -1462,7 +1473,7 @@
 
       let W = window.innerWidth;
       let H = window.innerHeight;
-      let dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 0.85 : 1.0);
+      let dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 0.75 : 0.72);
 
       const PALETTE_DAWN = {
         sky0: [92, 82, 134],
@@ -1555,7 +1566,7 @@
         mtnNearPts = buildMountainProfile(20, 0.06, 4.1);
 
         clouds = [];
-        const cloudCount = lowPower ? 5 : (W < 640 ? 7 : 9);
+        const cloudCount = lowPower ? 5 : 6;
         for (let i = 0; i < cloudCount; i++) {
           const layer = i % 3;
           clouds.push({
@@ -1574,14 +1585,14 @@
         }
 
         birds = [];
-        const birdCount = lowPower ? 8 : (W < 640 ? 12 : 18);
+        const birdCount = lowPower ? 8 : 10;
         for (let i = 0; i < birdCount; i++) {
           const depth = i < 7 ? 0 : i < 16 ? 1 : 2;
           birds.push(createBird(depth, Math.random() * W, null, false));
         }
 
         motes = [];
-        const moteCount = lowPower ? 10 : (W < 640 ? 16 : 26);
+        const moteCount = lowPower ? 10 : 12;
         for (let i = 0; i < moteCount; i++) {
           motes.push({
             x: Math.random() * W,
@@ -1598,7 +1609,7 @@
       function resizeCanvas() {
         W = window.innerWidth;
         H = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 0.85 : 1.0);
+        dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 0.75 : 0.72);
         canvas.width = Math.floor(W * dpr);
         canvas.height = Math.floor(H * dpr);
         canvas.style.width = W + 'px';
@@ -1870,7 +1881,7 @@
       const fxCanvas = document.getElementById('fx-canvas');
       const fx = fxCanvas.getContext('2d');
       let fxW = 0, fxH = 0, fxDpr = 1;
-      const FX_FPS = lowPower ? 18 : 24;
+      const FX_FPS = lowPower ? 30 : 28; // lighter particle pass for Chrome
       let fxFrameStamp = 0;
       let sparks = [];
       let fireworkClock = 0;
@@ -1880,7 +1891,7 @@
       function resizeFx() {
         fxW = window.innerWidth;
         fxH = window.innerHeight;
-        fxDpr = Math.min(window.devicePixelRatio || 1, lowPower ? 0.65 : 0.85);
+        fxDpr = Math.min(window.devicePixelRatio || 1, lowPower ? 0.55 : 0.5);
         fxCanvas.width = Math.floor(fxW * fxDpr);
         fxCanvas.height = Math.floor(fxH * fxDpr);
         fxCanvas.style.width = fxW + 'px';
@@ -1895,9 +1906,9 @@
           { count: 7, speed: .9, size: 1.15, delay: 95 },
           { count: 5, speed: .58, size: 1.0, delay: 190 }
         ] : [
-          { count: 16, speed: 1.35, size: 1.5, delay: 0 },
-          { count: 11, speed: .95, size: 1.3, delay: 90 },
-          { count: 8, speed: .65, size: 1.1, delay: 180 }
+          { count: 10, speed: 1.25, size: 1.35, delay: 0 },
+          { count: 7, speed: .9, size: 1.15, delay: 110 },
+          { count: 4, speed: .62, size: 1.0, delay: 220 }
         ];
         waves.forEach((wave, wi) => {
           for (let i = 0; i < wave.count; i++) {
@@ -1912,7 +1923,7 @@
             });
           }
         });
-        const sparkLimit = lowPower ? 90 : 190;
+        const sparkLimit = lowPower ? 65 : 75;
         if (sparks.length > sparkLimit) sparks.splice(0, sparks.length - sparkLimit);
       }
 
@@ -1928,7 +1939,7 @@
         fx.shadowBlur = 0;
 
         // Small drifting RGB stars create depth without obscuring the page.
-        for (let i = 0; i < (lowPower ? 8 : 14); i++) {
+        for (let i = 0; i < (lowPower ? 5 : 6); i++) {
           const x = (i * 137.5 + now * (.004 + (i % 3) * .001)) % fxW;
           const y = (i * 83.7 + Math.sin(now * .00045 + i) * 24) % fxH;
           const alpha = .12 + .18 * (0.5 + 0.5 * Math.sin(now * .0018 + i));
@@ -1936,7 +1947,7 @@
           fx.fillRect(x, y, 1.5, 1.5);
         }
 
-        if (fireworkClock > (lowPower ? 170 : 125)) {
+        if (fireworkClock > (lowPower ? 220 : 240)) {
           fireworkClock = 0;
           const x = fxW * (.16 + Math.random() * .68);
           const y = fxH * (.12 + Math.random() * .38);
@@ -1948,7 +1959,7 @@
           const p = sparks[i];
           if (p.delay > 0) { p.delay -= 16.67 * dt; continue; }
           p.trail.push({ x: p.x, y: p.y });
-          if (p.trail.length > (lowPower ? 1 : 2)) p.trail.shift();
+          if (p.trail.length > 1) p.trail.shift();
           p.x += p.vx * dt;
           p.y += p.vy * dt;
           p.vy += p.gravity * dt;
@@ -1958,7 +1969,7 @@
           if (p.life <= 0) { sparks.splice(i, 1); continue; }
 
           const alpha = Math.max(0, p.life);
-          if (!lowPower && p.trail.length > 1) {
+          if (false && p.trail.length > 1) {
             fx.beginPath();
             fx.moveTo(p.trail[0].x, p.trail[0].y);
             for (let j = 1; j < p.trail.length; j++) fx.lineTo(p.trail[j].x, p.trail[j].y);
